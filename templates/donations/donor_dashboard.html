@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Donor Dashboard - {{ NGO_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Welcome, {{ user.first_name|default:user.username }}! 👋</h2>
+        <p class="text-muted mb-0">Thank you for making a difference</p>
+    </div>
+    <a href="{% url 'make_donation' %}" class="btn btn-success btn-lg fw-bold">
+        <i class="fas fa-heart me-2"></i>Donate Now
+    </a>
+</div>
+
+<!-- Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small opacity-75 mb-1">Total Donated</div>
+                    <div class="fs-2 fw-bold">₹{{ total_donated|floatformat:0 }}</div>
+                </div>
+                <i class="fas fa-donate stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card info h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small opacity-75 mb-1">Total Donations</div>
+                    <div class="fs-2 fw-bold">{{ donation_count }}</div>
+                </div>
+                <i class="fas fa-list stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small opacity-75 mb-1">Impact Score</div>
+                    <div class="fs-2 fw-bold">⭐ Gold</div>
+                </div>
+                <i class="fas fa-award stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Donations -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <span><i class="fas fa-history me-2 text-success"></i>Recent Donations</span>
+                <a href="{% url 'my_donations' %}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if donations %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Amount</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in donations %}
+                            <tr>
+                                <td><code class="small">{{ d.transaction_id }}</code></td>
+                                <td class="fw-bold text-success">₹{{ d.amount|floatformat:0 }}</td>
+                                <td><span class="badge bg-light text-dark">{{ d.get_category_display }}</span></td>
+                                <td>
+                                    {% if d.payment_status == 'completed' %}
+                                    <span class="badge bg-success">Completed</span>
+                                    {% elif d.payment_status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">{{ d.payment_status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ d.payment_date|date:"d M Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-heart fa-3x mb-3 text-light"></i>
+                    <p>No donations yet. Make your first donation!</p>
+                    <a href="{% url 'make_donation' %}" class="btn btn-success">Donate Now</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Project Contributions -->
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header"><i class="fas fa-chart-pie me-2 text-success"></i>Your Project Contributions</div>
+            <div class="card-body">
+                {% if project_donations %}
+                    {% for pd in project_donations %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">{{ pd.project__name }}</span>
+                        <span class="fw-bold text-success">₹{{ pd.total|floatformat:0 }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="text-muted small text-center">No project-specific donations yet</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header"><i class="fas fa-info-circle me-2 text-success"></i>Quick Actions</div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'make_donation' %}" class="btn btn-success"><i class="fas fa-heart me-2"></i>Make a Donation</a>
+                    <a href="{% url 'project_list' %}" class="btn btn-outline-success"><i class="fas fa-project-diagram me-2"></i>View Projects</a>
+                    <a href="{% url 'profile' %}" class="btn btn-outline-secondary"><i class="fas fa-user me-2"></i>Update Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Donations - {{ NGO_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="fas fa-donate me-2 text-success"></i>Donations Ledger</h2>
+    {% if user.is_admin or user.is_finance_manager %}
+    <a href="{% url 'add_donation' %}" class="btn btn-success"><i class="fas fa-plus me-1"></i>Record Donation</a>
+    {% endif %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-body d-flex gap-3 align-items-center flex-wrap">
+        <form method="get" class="d-flex gap-2 flex-wrap">
+            <select name="status" class="form-select form-select-sm" style="width:150px" onchange="this.form.submit()">
+                <option value="">All Status</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+            </select>
+            <select name="category" class="form-select form-select-sm" style="width:170px" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                <option value="general" {% if category_filter == 'general' %}selected{% endif %}>General Fund</option>
+                <option value="project_specific" {% if category_filter == 'project_specific' %}selected{% endif %}>Project Specific</option>
+                <option value="emergency" {% if category_filter == 'emergency' %}selected{% endif %}>Emergency Fund</option>
+            </select>
+        </form>
+        <div class="ms-auto fw-bold text-success">Total: ₹{{ total|floatformat:0 }}</div>
+        <a href="{% url 'export_csv' 'donations' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-download me-1"></i>Export CSV
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Donor</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Project</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Hash</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in page_obj %}
+                    <tr>
+                        <td><code class="small">{{ d.transaction_id }}</code></td>
+                        <td>{{ d.donor.name }}</td>
+                        <td class="fw-bold text-success">₹{{ d.amount|floatformat:2 }}</td>
+                        <td><span class="badge bg-info text-dark">{{ d.get_category_display }}</span></td>
+                        <td>{% if d.project %}<span class="badge bg-light text-dark">{{ d.project.name|truncatechars:20 }}</span>{% else %}-{% endif %}</td>
+                        <td>{{ d.get_payment_method_display }}</td>
+                        <td>
+                            {% if d.payment_status == 'completed' %}<span class="badge bg-success">Completed</span>
+                            {% elif d.payment_status == 'pending' %}<span class="badge bg-warning text-dark">Pending</span>
+                            {% elif d.payment_status == 'failed' %}<span class="badge bg-danger">Failed</span>
+                            {% else %}<span class="badge bg-secondary">{{ d.payment_status }}</span>{% endif %}
+                        </td>
+                        <td class="text-muted small">{{ d.payment_date|date:"d M Y" }}</td>
+                        <td><span class="hash-display" title="{{ d.hash_chain }}">{{ d.hash_chain|truncatechars:12 }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="9" class="text-center py-4 text-muted">No donations found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

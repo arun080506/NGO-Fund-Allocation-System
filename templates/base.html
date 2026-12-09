@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ NGO_NAME }}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6b3a;
+            --primary-dark: #0f4225;
+            --primary-light: #e8f5e9;
+            --accent: #f59e0b;
+            --danger: #dc3545;
+        }
+        body { background: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; }
+        .sidebar { width: 260px; min-height: 100vh; background: linear-gradient(180deg, var(--primary-dark), var(--primary)); position: fixed; top: 0; left: 0; z-index: 100; padding-top: 70px; transition: transform .3s; }
+        .sidebar .nav-link { color: rgba(255,255,255,.8); padding: .6rem 1.2rem; border-radius: 8px; margin: 2px 8px; transition: all .2s; display: flex; align-items: center; gap: 10px; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,.15); color: #fff; }
+        .sidebar .nav-link i { width: 20px; text-align: center; }
+        .sidebar-section { color: rgba(255,255,255,.5); font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: .8rem 1.2rem .3rem; }
+        .main-content { margin-left: 260px; padding: 80px 20px 20px; }
+        .navbar { background: white !important; box-shadow: 0 2px 10px rgba(0,0,0,.08); z-index: 200; }
+        .card { border: none; box-shadow: 0 2px 10px rgba(0,0,0,.06); border-radius: 12px; }
+        .card-header { background: transparent; border-bottom: 1px solid #eee; font-weight: 600; }
+        .stat-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .stat-card.accent { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .stat-card.info { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .stat-card.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .stat-card .stat-icon { font-size: 2.5rem; opacity: .3; }
+        .btn-primary { background: var(--primary); border-color: var(--primary); }
+        .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+        .badge-role { font-size: .7rem; padding: .3em .6em; border-radius: 20px; }
+        .alert-budget-warning { border-left: 4px solid #f59e0b; }
+        .alert-budget-danger { border-left: 4px solid #ef4444; }
+        .progress { height: 8px; border-radius: 4px; }
+        .table thead th { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; }
+        .hash-display { font-family: monospace; font-size: .75rem; color: #6c757d; word-break: break-all; }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="text-center mb-3 px-3">
+            <div style="width:50px;height:50px;background:rgba(255,255,255,.2);border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center">
+                <i class="fas fa-hands-helping fa-lg text-white"></i>
+            </div>
+            <div class="text-white fw-bold small">{{ user.get_full_name|default:user.username }}</div>
+            <span class="badge bg-warning text-dark badge-role">{{ user.get_role_display }}</span>
+        </div>
+        <hr class="border-secondary mx-3">
+        
+        {% if user.is_donor_role and not user.is_superuser %}
+        <!-- Donor Menu -->
+        <div class="sidebar-section">Donor Portal</div>
+        <a href="{% url 'donor_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'donor_dashboard' %}active{% endif %}">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a href="{% url 'make_donation' %}" class="nav-link {% if request.resolver_match.url_name == 'make_donation' %}active{% endif %}">
+            <i class="fas fa-heart"></i> Make Donation
+        </a>
+        <a href="{% url 'my_donations' %}" class="nav-link {% if request.resolver_match.url_name == 'my_donations' %}active{% endif %}">
+            <i class="fas fa-history"></i> My Donations
+        </a>
+        <a href="{% url 'project_list' %}" class="nav-link">
+            <i class="fas fa-project-diagram"></i> View Projects
+        </a>
+        {% else %}
+        <!-- NGO Staff Menu -->
+        <div class="sidebar-section">Overview</div>
+        <a href="{% url 'ngo_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'ngo_dashboard' %}active{% endif %}">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        
+        <div class="sidebar-section">Finance</div>
+        <a href="{% url 'donation_list' %}" class="nav-link">
+            <i class="fas fa-donate"></i> Donations
+        </a>
+        <a href="{% url 'allocation_list' %}" class="nav-link">
+            <i class="fas fa-money-bill-wave"></i> Fund Allocations
+        </a>
+        <a href="{% url 'expense_list' %}" class="nav-link">
+            <i class="fas fa-receipt"></i> Expenses
+        </a>
+        
+        <div class="sidebar-section">Projects</div>
+        <a href="{% url 'project_list' %}" class="nav-link">
+            <i class="fas fa-project-diagram"></i> All Projects
+        </a>
+        {% if user.can_manage_projects %}
+        <a href="{% url 'add_project' %}" class="nav-link">
+            <i class="fas fa-plus-circle"></i> New Project
+        </a>
+        {% endif %}
+        
+        <div class="sidebar-section">Reports</div>
+        <a href="{% url 'reports_home' %}" class="nav-link">
+            <i class="fas fa-chart-bar"></i> Reports
+        </a>
+        <a href="{% url 'audit_log' %}" class="nav-link">
+            <i class="fas fa-shield-alt"></i> Audit Trail
+        </a>
+        {% if user.is_admin %}
+        <div class="sidebar-section">Administration</div>
+        <a href="{% url 'ngo_staff_register' %}" class="nav-link {% if request.resolver_match.url_name == 'ngo_staff_register' %}active{% endif %}">
+            <i class="fas fa-user-plus"></i> Create NGO Account
+        </a>
+        {% endif %}
+        {% endif %}
+        
+        <hr class="border-secondary mx-3">
+        <a href="{% url 'profile' %}" class="nav-link">
+            <i class="fas fa-user-cog"></i> Profile
+        </a>
+        <a href="{% url 'logout' %}" class="nav-link">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </nav>
+    {% endif %}
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container-fluid {% if user.is_authenticated %}ps-4{% endif %}">
+            {% if user.is_authenticated %}
+            <button class="btn btn-link text-dark d-md-none me-2" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            {% endif %}
+            <a class="navbar-brand text-success" href="{% url 'home' %}">
+                <i class="fas fa-hands-helping me-2"></i>{{ NGO_NAME }}
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                <span class="text-muted small d-none d-md-block">Welcome, {{ user.first_name|default:user.username }}</span>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+                {% else %}
+                <a href="{% url 'donor_login' %}" class="btn btn-outline-success btn-sm">Donor Login</a>
+                <a href="{% url 'ngo_login' %}" class="btn btn-success btn-sm">NGO Login</a>
+                <a href="{% url 'ngo_register' %}" class="btn btn-outline-primary btn-sm">Register NGO</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    {% if user.is_authenticated %}
+    <div class="main-content">
+    {% else %}
+    <div>
+    {% endif %}
+        {% if messages %}
+        <div class="{% if user.is_authenticated %}mb-3{% else %}container mt-2{% endif %}">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('show');
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

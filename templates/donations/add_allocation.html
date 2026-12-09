@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Request Fund Allocation - {{ NGO_NAME }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{% url 'allocation_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <h2 class="fw-bold mb-0">Request Fund Allocation</h2>
+        </div>
+        
+        {% if balance %}
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Available Balance:</strong> ₹{{ balance.available|floatformat:2 }} 
+            | <strong>Total Received:</strong> ₹{{ balance.total_received|floatformat:2 }}
+            | <strong>Already Allocated:</strong> ₹{{ balance.total_allocated|floatformat:2 }}
+        </div>
+        {% endif %}
+        
+        <div class="card">
+            <div class="card-body p-4">
+                {% if balance and balance.available <= 0 %}
+                <div class="alert alert-danger">Insufficient funds available for allocation.</div>
+                {% else %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}<div class="alert alert-danger">{% for field, errors in form.errors.items %}{% for e in errors %}<div>{{ e }}</div>{% endfor %}{% endfor %}</div>{% endif %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-{% if field.name in 'purpose,notes' %}12{% else %}6{% endif %}">
+                            <label class="form-label fw-semibold">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="alert alert-warning mt-3 mb-3 small">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Allocations above ₹1,00,000 require two-level approval.
+                    </div>
+                    <button type="submit" class="btn btn-success fw-bold px-4">
+                        <i class="fas fa-paper-plane me-2"></i>Submit for Approval
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

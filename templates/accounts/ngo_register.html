@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Register Your NGO - {{ NGO_NAME }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ngo-auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ngo-auth-scene d-flex align-items-center py-5">
+    <div class="ngo-auth-orb ngo-auth-orb-one"></div>
+    <div class="ngo-auth-orb ngo-auth-orb-two"></div>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="text-center mb-4 ngo-auth-heading">
+                    <div class="ngo-auth-icon"><i class="fas fa-hands-helping fa-2x text-white"></i></div>
+                    <h2 class="fw-bold text-white">Register Your NGO</h2>
+                    <p class="ngo-auth-subtitle">Apply to join our NGO management platform</p>
+                </div>
+
+                <div class="card border-0 ngo-auth-card" data-tilt>
+                    <div class="card-body p-4 p-md-5">
+                        <div class="alert alert-info border-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Your application will be reviewed by an administrator. Your Project Manager login will be enabled only after approval.
+                        </div>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                {% for field in form %}
+                                <div class="{% if field.name == 'password1' or field.name == 'password2' %}col-md-6{% else %}col-12{% endif %}">
+                                    <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                                </div>
+                                {% endfor %}
+                                {% if form.non_field_errors %}
+                                <div class="col-12">
+                                    <div class="alert alert-danger mb-0">
+                                        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">
+                                        <i class="fas fa-paper-plane me-2"></i>Submit NGO Application
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        <hr class="my-4">
+                        <div class="text-center">
+                            <span class="text-muted">Already registered? </span>
+                            <a href="{% url 'ngo_login' %}" class="text-success fw-semibold">Sign in</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'home' %}" class="ngo-auth-back"><i class="fas fa-arrow-left me-1"></i>Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/ngo-auth.js' %}" defer></script>
+{% endblock %}

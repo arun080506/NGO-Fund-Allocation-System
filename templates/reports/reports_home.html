@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Reports - {{ NGO_NAME }}{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="fas fa-chart-bar me-2 text-success"></i>Financial Reports</h2>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="display-4 mb-3">💰</div>
+                <h5 class="fw-bold">Donations Report</h5>
+                <p class="text-muted small">Complete donation ledger with category breakdown and donor details</p>
+                <div class="d-flex gap-2 justify-content-center mt-3">
+                    <a href="{% url 'donation_report' %}" class="btn btn-success btn-sm">View Report</a>
+                    <a href="{% url 'export_csv' 'donations' %}" class="btn btn-outline-secondary btn-sm">Export CSV</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="display-4 mb-3">📊</div>
+                <h5 class="fw-bold">Project Utilization Report</h5>
+                <p class="text-muted small">Fund allocation and spending across all projects</p>
+                <div class="d-flex gap-2 justify-content-center mt-3">
+                    <a href="{% url 'project_report' %}" class="btn btn-success btn-sm">View Report</a>
+                    <a href="{% url 'export_csv' 'projects' %}" class="btn btn-outline-secondary btn-sm">Export CSV</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="display-4 mb-3">📅</div>
+                <h5 class="fw-bold">Financial Summary</h5>
+                <p class="text-muted small">Monthly financial overview with income and expense trends</p>
+                <div class="d-flex gap-2 justify-content-center mt-3">
+                    <a href="{% url 'financial_summary' %}" class="btn btn-success btn-sm">View Summary</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="display-4 mb-3">🔍</div>
+                <h5 class="fw-bold">Audit Activity Report</h5>
+                <p class="text-muted small">Complete trail of all financial actions for compliance</p>
+                <div class="d-flex gap-2 justify-content-center mt-3">
+                    <a href="{% url 'audit_log' %}" class="btn btn-success btn-sm">View Audit Log</a>
+                    <a href="{% url 'export_csv' 'audit' %}" class="btn btn-outline-secondary btn-sm">Export CSV</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

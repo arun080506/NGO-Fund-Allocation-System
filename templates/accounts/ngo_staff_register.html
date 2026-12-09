@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Create NGO Staff Account - {{ NGO_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <h2 class="fw-bold text-success">Create NGO Staff Account</h2>
+                <p class="text-muted mb-0">Create a login for an NGO staff member and assign their role.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            {% for field in form %}
+                            <div class="{% if field.name == 'password1' or field.name == 'password2' %}col-md-6{% else %}col-12{% endif %}">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                            </div>
+                            {% endfor %}
+                            {% if form.non_field_errors %}
+                            <div class="col-12">
+                                <div class="alert alert-danger mb-0">
+                                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-success fw-bold">
+                                    <i class="fas fa-user-plus me-2"></i>Create Staff Account
+                                </button>
+                                <a href="{% url 'ngo_dashboard' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Record Donation - {{ NGO_NAME }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{% url 'donation_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <h2 class="fw-bold mb-0">Record Offline Donation</h2>
+        </div>
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}<div class="alert alert-danger">{% for field, errors in form.errors.items %}{% for e in errors %}<div>{{ e }}</div>{% endfor %}{% endfor %}</div>{% endif %}
+                    
+                    <h5 class="fw-bold mb-3 text-muted">Donor Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Donor Name *</label>
+                            <input type="text" name="donor_name" class="form-control" placeholder="Full name" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Donor Email *</label>
+                            <input type="email" name="donor_email" class="form-control" placeholder="email@example.com" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Donor Phone</label>
+                            <input type="tel" name="donor_phone" class="form-control" placeholder="+91 XXXXX XXXXX">
+                        </div>
+                    </div>
+                    
+                    <h5 class="fw-bold mb-3 text-muted">Donation Details</h5>
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn btn-success fw-bold px-4"><i class="fas fa-save me-2"></i>Record Donation</button>
+                        <a href="{% url 'donation_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

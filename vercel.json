@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "ngo_project/wsgi.py": {
+      "maxDuration": 60
+    }
+  }
+}

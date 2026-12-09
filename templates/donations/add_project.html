@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{% if project %}Edit Project{% else %}Add New Project{% endif %} - {{ NGO_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{% url 'project_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <h2 class="fw-bold mb-0">{% if project %}Edit: {{ project.name }}{% else %}Create New Project{% endif %}</h2>
+        </div>
+        
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {% for field, errors in form.errors.items %}{% for e in errors %}<div>{{ e }}</div>{% endfor %}{% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-{% if field.name in 'description,notes' %}12{% else %}6{% endif %}">
+                            <label class="form-label fw-semibold">{{ field.label }} {% if field.field.required %}<span class="text-danger">*</span>{% endif %}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn btn-success fw-bold px-4">
+                            <i class="fas fa-save me-2"></i>{% if project %}Update Project{% else %}Create Project{% endif %}
+                        </button>
+                        <a href="{% url 'project_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

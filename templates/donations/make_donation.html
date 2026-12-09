@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}Make a Donation - {{ NGO_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold"><i class="fas fa-heart text-success me-2"></i>Make a Donation</h2>
+            <p class="text-muted">Your contribution makes a real difference</p>
+        </div>
+
+        {% if not razorpay_enabled %}
+        <div class="alert alert-warning" role="alert">
+            Online donations are temporarily unavailable while the payment service is configured.
+        </div>
+        {% endif %}
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Quick Select Amount</h5>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% for amount in quick_amounts %}
+                    <button type="button" class="btn btn-outline-success quick-amount" data-amount="{{ amount }}">
+                        ₹{{ amount }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form id="donationForm" method="post" data-create-order-url="{% url 'create_razorpay_order' %}" data-verify-payment-url="{% url 'verify_razorpay_payment' %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold fs-5" for="amountInput">Donation Amount *</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text fw-bold text-success">₹</span>
+                            <input type="number" name="amount" id="amountInput" class="form-control" placeholder="Enter amount" min="1" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="categorySelect">Donation Category *</label>
+                            <select name="category" class="form-select" id="categorySelect" required>
+                                {% for value, label in form.fields.category.choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="projectField" style="display:none">
+                            <label class="form-label fw-semibold" for="projectSelect">Select Project</label>
+                            <select name="project" class="form-select" id="projectSelect">
+                                <option value="">-- Select a Project --</option>
+                                {% for project in projects %}
+                                <option value="{{ project.id }}">{{ project.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="donationNotes">Notes (Optional)</label>
+                        <textarea name="notes" id="donationNotes" class="form-control" rows="3" placeholder="Any special instructions or message..."></textarea>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input type="checkbox" name="is_anonymous" value="on" class="form-check-input" id="anonCheck">
+                        <label class="form-check-label" for="anonCheck">Display this donation anonymously</label>
+                    </div>
+
+                    <div id="paymentMessage" class="alert d-none" role="status" aria-live="polite"></div>
+                    <div class="d-flex gap-3">
+                        <button id="payButton" type="submit" class="btn btn-success btn-lg flex-fill fw-bold" {% if not razorpay_enabled %}disabled{% endif %}>
+                            <i class="fas fa-lock me-2"></i>Continue to Secure Payment
+                        </button>
+                        <a href="{% url 'donor_dashboard' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-3" style="background:#e8f5e9;border:none">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="fas fa-shield-alt text-success fa-2x"></i>
+                <div>
+                    <div class="fw-semibold text-success">Secure payment processing</div>
+                    <div class="small text-muted">Your donation is recorded as received only after the payment is confirmed by Razorpay.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if razorpay_enabled %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+<script>
+const donationForm = document.getElementById('donationForm');
+const paymentMessage = document.getElementById('paymentMessage');
+const payButton = document.getElementById('payButton');
+
+function showPaymentMessage(message, type) {
+    paymentMessage.className = `alert alert-${type}`;
+    paymentMessage.textContent = message;
+}
+
+document.querySelectorAll('.quick-amount').forEach(button => {
+    button.addEventListener('click', () => {
+        document.getElementById('amountInput').value = button.dataset.amount;
+    });
+});
+
+document.getElementById('categorySelect').addEventListener('change', event => {
+    const showProject = event.target.value === 'project_specific';
+    document.getElementById('projectField').style.display = showProject ? 'block' : 'none';
+    document.getElementById('projectSelect').required = showProject;
+});
+
+{% if razorpay_enabled %}
+donationForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    payButton.disabled = true;
+    paymentMessage.classList.add('d-none');
+    try {
+        const orderResponse = await fetch(donationForm.dataset.createOrderUrl, {
+            method: 'POST',
+            body: new FormData(donationForm),
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        });
+        const order = await orderResponse.json();
+        if (!orderResponse.ok) {
+            const formErrors = order.errors
+                ? Object.values(order.errors).flatMap(errors => errors.map(error => error.message)).join(' ')
+                : '';
+            throw new Error(formErrors || order.error || 'Unable to start your payment. Please try again.');
+        }
+
+        const checkout = new Razorpay({
+            key: order.key_id,
+            order_id: order.order_id,
+            amount: order.amount,
+            currency: order.currency,
+            name: '{{ NGO_NAME|escapejs }}',
+            description: 'Donation',
+            prefill: order.prefill,
+            theme: {color: '#1a6b3a'},
+            handler: async response => {
+                try {
+                    showPaymentMessage('Verifying your payment...', 'info');
+                    const verifyResponse = await fetch(donationForm.dataset.verifyPaymentUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': donationForm.querySelector('[name=csrfmiddlewaretoken]').value
+                        },
+                        body: JSON.stringify({
+                            donation_id: order.donation_id,
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature
+                        })
+                    });
+                    const result = await verifyResponse.json();
+                    if (result.status === 'completed') {
+                        window.location.assign(result.donation_url);
+                        return;
+                    }
+                    if (result.status === 'pending') {
+                        showPaymentMessage('Your payment is being confirmed. Your donation history will update when Razorpay confirms it.', 'info');
+                        window.setTimeout(() => window.location.assign(order.donation_url), 2500);
+                        return;
+                    }
+                    throw new Error(result.error || 'Payment could not be confirmed.');
+                } catch (error) {
+                    showPaymentMessage(error.message, 'danger');
+                    payButton.disabled = false;
+                }
+            },
+            modal: {
+                ondismiss: () => { payButton.disabled = false; }
+            }
+        });
+        checkout.on('payment.failed', () => {
+            showPaymentMessage('The payment did not complete. You can try again.', 'danger');
+            payButton.disabled = false;
+        });
+        checkout.open();
+    } catch (error) {
+        showPaymentMessage(error.message, 'danger');
+        payButton.disabled = false;
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

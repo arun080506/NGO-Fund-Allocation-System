@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Projects - {{ NGO_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="fas fa-project-diagram me-2 text-success"></i>Projects</h2>
+    {% if user.can_manage_projects %}
+    <a href="{% url 'add_project' %}" class="btn btn-success"><i class="fas fa-plus me-1"></i>New Project</a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    {% for project in projects %}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1">{{ project.name }}</h5>
+                        {% if project.location %}
+                        <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>{{ project.location }}</small>
+                        {% endif %}
+                    </div>
+                    <span class="badge bg-{% if project.status == 'active' %}success{% elif project.status == 'completed' %}primary{% elif project.status == 'planning' %}warning text-dark{% else %}secondary{% endif %}">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+                
+                <p class="text-muted small mb-3">{{ project.description|truncatewords:30 }}</p>
+                
+                <!-- Budget Overview -->
+                <div class="row g-2 mb-3">
+                    <div class="col-4 text-center">
+                        <div class="small text-muted">Estimated</div>
+                        <div class="fw-bold text-dark">₹{{ project.estimated_budget|floatformat:0 }}</div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="small text-muted">Allocated</div>
+                        <div class="fw-bold text-primary">₹{{ project.allocated_budget|floatformat:0 }}</div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="small text-muted">Spent</div>
+                        <div class="fw-bold text-success">₹{{ project.spent_amount|floatformat:0 }}</div>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="mb-1 d-flex justify-content-between small">
+                    <span>Budget Utilization</span>
+                    <span class="fw-bold text-{% if project.budget_alert == 'danger' %}danger{% elif project.budget_alert == 'warning' %}warning{% else %}success{% endif %}">
+                        {{ project.utilization_percentage }}%
+                        {% if project.utilization_percentage >= 100 %}🚨{% elif project.utilization_percentage >= 80 %}⚠️{% endif %}
+                    </span>
+                </div>
+                <div class="progress mb-3">
+                    <div class="progress-bar bg-{{ project.budget_alert }}" style="width: {{ project.utilization_percentage }}%"></div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">Started {{ project.start_date|date:"d M Y" }}</small>
+                    <a href="{% url 'project_detail' project.pk %}" class="btn btn-sm btn-outline-success">View Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5 text-muted">
+        <i class="fas fa-project-diagram fa-4x mb-3 text-light"></i>
+        <p>No projects yet.</p>
+        {% if user.can_manage_projects %}
+        <a href="{% url 'add_project' %}" class="btn btn-success">Create First Project</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

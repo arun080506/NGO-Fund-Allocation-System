@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}My Donations - {{ NGO_NAME }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="fas fa-history me-2 text-success"></i>My Donation History</h2>
+    <a href="{% url 'make_donation' %}" class="btn btn-success"><i class="fas fa-heart me-1"></i>Donate Again</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Transaction ID</th><th>Amount</th><th>Category</th><th>Project</th><th>Method</th><th>Status</th><th>Date</th><th></th></tr></thead>
+                <tbody>
+                    {% for d in page_obj %}
+                    <tr>
+                        <td><code class="small">{{ d.transaction_id }}</code></td>
+                        <td class="fw-bold text-success">₹{{ d.amount }}</td>
+                        <td>{{ d.get_category_display }}</td>
+                        <td>{{ d.project.name|default:'General Fund' }}</td>
+                        <td>{{ d.get_payment_method_display }}</td>
+                        <td><span class="badge bg-{% if d.payment_status == 'completed' %}success{% else %}warning{% endif %}">{{ d.payment_status }}</span></td>
+                        <td class="text-muted small">{{ d.payment_date|date:"d M Y" }}</td>
+                        <td><a href="{% url 'donor_donation_detail' d.pk %}" class="btn btn-sm btn-outline-success">View</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center py-5 text-muted">No donations yet. <a href="{% url 'make_donation' %}">Make your first donation!</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+.ngo-auth-scene {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100vh - 60px);
+    overflow: hidden;
+    padding-top: 70px;
+    background:
+        radial-gradient(ellipse at 18% 20%, rgba(119, 205, 143, .28), transparent 35%),
+        radial-gradient(ellipse at 86% 78%, rgba(65, 156, 100, .25), transparent 38%),
+        linear-gradient(135deg, #1a6b3a, #0f4225);
+    perspective: 1100px;
+}
+
+.ngo-auth-scene > .container {
+    position: relative;
+    z-index: 1;
+}
+
+.ngo-auth-card {
+    border-radius: 18px;
+    transform-style: preserve-3d;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+    animation: ngo-card-enter 700ms cubic-bezier(.2, .75, .25, 1);
+    box-shadow: 0 25px 65px rgba(0, 0, 0, .24) !important;
+}
+
+.ngo-auth-card:hover {
+    box-shadow: 0 35px 75px rgba(0, 0, 0, .3) !important;
+}
+
+.ngo-auth-heading {
+    animation: ngo-heading-enter 650ms ease;
+}
+
+.ngo-auth-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .16);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .2), inset 0 0 20px rgba(255, 255, 255, .16);
+    transform: translateZ(30px);
+}
+
+.ngo-auth-subtitle,
+.ngo-auth-back {
+    color: rgba(255, 255, 255, .78);
+}
+
+.ngo-auth-back:hover {
+    color: #fff;
+}
+
+.ngo-auth-orb {
+    position: absolute;
+    z-index: -1;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .015));
+    box-shadow: inset -12px -14px 28px rgba(0, 0, 0, .1), 0 20px 55px rgba(0, 0, 0, .12);
+    animation: ngo-orb-float 8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.ngo-auth-orb-one {
+    top: 14%;
+    left: 8%;
+    width: 145px;
+    height: 145px;
+}
+
+.ngo-auth-orb-two {
+    right: 9%;
+    bottom: 12%;
+    width: 95px;
+    height: 95px;
+    animation-delay: -3s;
+}
+
+@keyframes ngo-card-enter {
+    from { opacity: 0; transform: translateY(28px) rotateX(8deg) scale(.97); }
+    to { opacity: 1; transform: translateY(0) rotateX(0) scale(1); }
+}
+
+@keyframes ngo-heading-enter {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ngo-orb-float {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0); }
+    50% { transform: translate3d(0, -18px, 24px) rotate(8deg); }
+}
+
+@media (max-width: 576px) {
+    .ngo-auth-orb-one { left: -60px; }
+    .ngo-auth-orb-two { right: -25px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ngo-auth-card,
+    .ngo-auth-heading,
+    .ngo-auth-orb {
+        animation: none;
+        transition: none;
+    }
+}

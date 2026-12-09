@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% block title %}NGO Dashboard - {{ NGO_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">NGO Dashboard</h2>
+        <p class="text-muted mb-0">Financial Overview — {{ user.get_role_display }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.can_manage_projects %}
+        <a href="{% url 'add_allocation' %}" class="btn btn-outline-success btn-sm">
+            <i class="fas fa-plus me-1"></i>New Allocation
+        </a>
+        {% endif %}
+        {% if user.is_admin %}
+        <a href="{% url 'add_donation' %}" class="btn btn-success btn-sm">
+            <i class="fas fa-plus me-1"></i>Record Donation
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Financial Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="small opacity-75 mb-1">Total Received</div>
+                        <div class="fs-3 fw-bold">₹{{ balance.total_received|floatformat:0 }}</div>
+                    </div>
+                    <i class="fas fa-hand-holding-usd stat-icon"></i>
+                </div>
+                <div class="mt-2 small opacity-75">From {{ total_donors }} donors</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card accent h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="small opacity-75 mb-1">Total Allocated</div>
+                        <div class="fs-3 fw-bold">₹{{ balance.total_allocated|floatformat:0 }}</div>
+                    </div>
+                    <i class="fas fa-project-diagram stat-icon"></i>
+                </div>
+                <div class="mt-2 small opacity-75">Across {{ total_projects }} projects</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="small opacity-75 mb-1">Total Spent</div>
+                        <div class="fs-3 fw-bold">₹{{ balance.total_spent|floatformat:0 }}</div>
+                    </div>
+                    <i class="fas fa-receipt stat-icon"></i>
+                </div>
+                <div class="mt-2 small opacity-75">Approved expenses</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100" style="background:linear-gradient(135deg,#059669,#047857);color:white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="small opacity-75 mb-1">Available Balance</div>
+                        <div class="fs-3 fw-bold">₹{{ balance.available|floatformat:0 }}</div>
+                    </div>
+                    <i class="fas fa-piggy-bank stat-icon"></i>
+                </div>
+                <div class="mt-2 small opacity-75">Ready to allocate</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Alerts -->
+{% if pending_allocations or pending_expenses %}
+<div class="row g-3 mb-4">
+    {% if pending_allocations %}
+    <div class="col-md-6">
+        <div class="alert alert-warning d-flex align-items-center mb-0">
+            <i class="fas fa-clock me-3 fa-lg"></i>
+            <div>
+                <strong>{{ pending_allocations }} Fund Allocation(s) Pending Approval</strong>
+                <a href="{% url 'allocation_list' %}" class="ms-2 btn btn-sm btn-warning">Review</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% if pending_expenses %}
+    <div class="col-md-6">
+        <div class="alert alert-info d-flex align-items-center mb-0">
+            <i class="fas fa-receipt me-3 fa-lg"></i>
+            <div>
+                <strong>{{ pending_expenses }} Expense(s) Pending Approval</strong>
+                <a href="{% url 'expense_list' %}" class="ms-2 btn btn-sm btn-info">Review</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+    <!-- Donation Trend Chart -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-chart-line me-2 text-success"></i>Donation Trend (Last 6 Months)</div>
+            <div class="card-body">
+                <canvas id="donationChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Project Budget Alerts -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Project Budget Status</div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for project in active_projects %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small fw-semibold">{{ project.name|truncatechars:25 }}</span>
+                            <span class="small {% if project.budget_alert == 'danger' %}text-danger fw-bold{% elif project.budget_alert == 'warning' %}text-warning{% else %}text-success{% endif %}">
+                                {{ project.utilization_percentage }}%
+                            </span>
+                        </div>
+                        <div class="progress" style="height:6px">
+                            <div class="progress-bar bg-{{ project.budget_alert }}" style="width:{{ project.utilization_percentage }}%"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-muted text-center py-3">No active projects</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Donations -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <span><i class="fas fa-donate me-2 text-success"></i>Recent Donations</span>
+                <a href="{% url 'donation_list' %}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>ID</th><th>Donor</th><th>Amount</th><th>Category</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for d in recent_donations %}
+                            <tr>
+                                <td><code class="small">{{ d.transaction_id|truncatechars:12 }}</code></td>
+                                <td>{{ d.donor.name|truncatechars:20 }}</td>
+                                <td class="fw-bold text-success">₹{{ d.amount|floatformat:0 }}</td>
+                                <td><span class="badge bg-light text-dark">{{ d.get_category_display }}</span></td>
+                                <td><span class="badge bg-{% if d.payment_status == 'completed' %}success{% else %}warning{% endif %}">{{ d.payment_status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Audit -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <span><i class="fas fa-shield-alt me-2 text-success"></i>Recent Activity</span>
+                <a href="{% url 'audit_log' %}" class="btn btn-sm btn-outline-secondary">Full Log</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for log in recent_audit %}
+                    <div class="list-group-item px-3 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="small fw-semibold">{{ log.get_action_type_display }}</span>
+                            <span class="small text-muted">{{ log.timestamp|timesince }} ago</span>
+                        </div>
+                        {% if log.description %}
+                        <div class="small text-muted text-truncate">{{ log.description }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const monthlyData = {{ monthly_donations|safe }};
+const ctx = document.getElementById('donationChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: monthlyData.map(d => d.month),
+        datasets: [{
+            label: 'Donations (₹)',
+            data: monthlyData.map(d => d.total),
+            backgroundColor: 'rgba(26, 107, 58, 0.7)',
+            borderColor: '#1a6b3a',
+            borderWidth: 1,
+            borderRadius: 6,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { callback: v => '₹' + v.toLocaleString() } }
+        }
+    }
+});
+</script>
+{% endblock %}

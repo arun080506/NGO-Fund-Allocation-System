@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Review Allocation - {{ NGO_NAME }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{% url 'allocation_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <h2 class="fw-bold mb-0">Review Fund Allocation</h2>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-light"><strong>Allocation Details</strong></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="text-muted small">Project</div><div class="fw-bold">{{ allocation.project.name }}</div></div>
+                    <div class="col-md-6"><div class="text-muted small">Amount</div><div class="fw-bold fs-5 text-success">₹{{ allocation.amount|floatformat:2 }}</div></div>
+                    <div class="col-md-6"><div class="text-muted small">Requested By</div><div>{{ allocation.requested_by.get_full_name|default:allocation.requested_by.username }}</div></div>
+                    <div class="col-md-6"><div class="text-muted small">Date</div><div>{{ allocation.allocation_date|date:"d M Y" }}</div></div>
+                    <div class="col-12"><div class="text-muted small">Purpose</div><div>{{ allocation.purpose }}</div></div>
+                    {% if allocation.requires_second_approval %}
+                    <div class="col-12">
+                        <div class="alert alert-warning mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            This is a <strong>large allocation</strong> (₹{{ allocation.amount|floatformat:0 }}) requiring two-level approval.
+                            {% if allocation.status == 'pending_second' %}
+                            First approval granted by: <strong>{{ allocation.approved_by.username }}</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header"><strong>Your Decision</strong></div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Comments / Remarks</label>
+                        <textarea name="comments" class="form-control" rows="3" placeholder="Add your review comments..."></textarea>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <button type="submit" name="action" value="approve" class="btn btn-success fw-bold px-4">
+                            <i class="fas fa-check me-2"></i>Approve Allocation
+                        </button>
+                        <button type="submit" name="action" value="reject" class="btn btn-danger fw-bold px-4">
+                            <i class="fas fa-times me-2"></i>Reject Allocation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

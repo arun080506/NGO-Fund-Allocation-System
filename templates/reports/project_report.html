@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Project Report - {{ NGO_NAME }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="fas fa-project-diagram me-2 text-success"></i>Project Fund Utilization Report</h2>
+    <a href="{% url 'export_csv' 'projects' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-download me-1"></i>Export CSV
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card"><div class="card-body"><div class="small opacity-75">Total Allocated</div><div class="fs-3 fw-bold">₹{{ total_allocated|floatformat:0 }}</div></div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card info"><div class="card-body"><div class="small opacity-75">Total Spent</div><div class="fs-3 fw-bold">₹{{ total_spent|floatformat:0 }}</div></div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card accent"><div class="card-body"><div class="small opacity-75">Remaining</div><div class="fs-3 fw-bold">₹{{ total_allocated|add:total_spent|floatformat:0 }}</div></div></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Project</th><th>Status</th><th>Estimated</th><th>Allocated</th><th>Spent</th><th>Remaining</th><th>Utilization</th></tr></thead>
+                <tbody>
+                    {% for p in projects %}
+                    <tr>
+                        <td class="fw-semibold">{{ p.name }}</td>
+                        <td><span class="badge bg-{% if p.status == 'active' %}success{% else %}secondary{% endif %}">{{ p.get_status_display }}</span></td>
+                        <td>₹{{ p.estimated_budget|floatformat:0 }}</td>
+                        <td class="text-primary fw-bold">₹{{ p.allocated_budget|floatformat:0 }}</td>
+                        <td class="text-success fw-bold">₹{{ p.spent_amount|floatformat:0 }}</td>
+                        <td class="{% if p.remaining_budget < 0 %}text-danger{% else %}text-dark{% endif %} fw-bold">₹{{ p.remaining_budget|floatformat:0 }}</td>
+                        <td>
+                            <div class="progress" style="width:100px;height:8px;display:inline-flex">
+                                <div class="progress-bar bg-{{ p.budget_alert }}" style="width:{{ p.utilization_percentage }}%"></div>
+                            </div>
+                            <span class="ms-2 small">{{ p.utilization_percentage }}%</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

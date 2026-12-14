@@ -1,0 +1,49 @@
+databases:
+  - name: ngo-fund-allocation-db
+    databaseName: ngo_fund_allocation
+    user: ngo_app
+    plan: basic-1gb
+    region: singapore
+    postgresMajorVersion: "18"
+    diskSizeGB: 10
+    ipAllowList: []
+
+services:
+  - type: web
+    name: ngo-fund-allocation-system
+    runtime: python
+    plan: starter
+    region: singapore
+    buildCommand: bash build.sh
+    preDeployCommand: python manage.py migrate --noinput
+    startCommand: python -m gunicorn ngo_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /
+    disk:
+      name: ngo-media
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ngo-fund-allocation-db
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: MEDIA_ROOT
+        value: "/var/data/media"
+      - key: NGO_NAME
+        sync: false
+      - key: NGO_EMAIL
+        sync: false
+      - key: NGO_PHONE
+        value: ""
+      - key: NGO_ADDRESS
+        value: ""
